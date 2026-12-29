@@ -35,9 +35,7 @@ const translations = {
       "Excel, Power Query, VBA and Artificial Intelligence",
     after:
       "to simplify everyday work with data.",
-    motto: "Think outside the cell.",
     social: "Find me on",
-    featured: "Featured Articles",
     recent: "Latest Articles",
     allPosts: "All Articles",
     rss: "RSS Feed",
@@ -53,9 +51,7 @@ const translations = {
       "Excela, Power Query, VBA i sztucznej inteligencji",
     after:
       "aby ułatwić codzienną pracę z danymi.",
-    motto: "Think outside the cell.",
     social: "Znajdziesz mnie na",
-    featured: "Polecane artykuły",
     recent: "Najnowsze artykuły",
     allPosts: "Wszystkie artykuły",
     rss: "Kanał RSS",
@@ -71,9 +67,7 @@ const translations = {
       "Excel, Power Query, VBA und künstliche Intelligenz",
     after:
       "zu kombinieren und die tägliche Arbeit mit Daten zu vereinfachen.",
-    motto: "Think outside the cell.",
     social: "Du findest mich auf",
-    featured: "Empfohlene Artikel",
     recent: "Neueste Artikel",
     allPosts: "Alle Artikel",
     rss: "RSS-Feed",
@@ -83,21 +77,27 @@ const translations = {
 const text = translations[lang];
 
 // ==========================================
+// PERSONAL BRAND
+// ==========================================
+
+const motto = "Think outside the cell.";
+
+// ==========================================
 // BLOG POSTS
 // ==========================================
 
 const posts = await getCollection("posts");
-const sortedPosts = getSortedPosts(posts);
 
-const featuredPosts = sortedPosts.filter(
-  ({ data }) => data.featured
-);
+const recentPosts = getSortedPosts(posts)
+  .slice(0, postsConfig.perIndex);
 
-const recentPosts = sortedPosts.filter(
-  ({ data }) => !data.featured
-);
+// ==========================================
+// NAVIGATION
+// ==========================================
 
 const homePath = getRelativeLocaleUrl(lang, "");
+
+const postsPath = getRelativeLocaleUrl("en", "posts");
 
 const rssUrl =
   `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`;
@@ -120,6 +120,8 @@ const rssUrl =
       id="hero"
       class="border-border border-b pt-8 pb-8"
     >
+
+      <!-- GREETING -->
 
       <div class="dk-greeting">
 
@@ -159,8 +161,8 @@ const rssUrl =
 
       <!-- PERSONAL MOTTO -->
 
-      <p class="dk-motto">
-        {text.motto}
+      <p class="dk-motto" lang="en">
+        {motto}
       </p>
 
       <!-- SOCIAL MEDIA -->
@@ -171,39 +173,13 @@ const rssUrl =
             <span class="text-sm font-medium">
               {text.social}
             </span>
+
             <Socials />
           </div>
         )
       }
 
     </section>
-
-    <!-- FEATURED ARTICLES -->
-
-    {
-      featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-10 pb-6",
-            {
-              "border-border border-b":
-                recentPosts.length > 0,
-            },
-          ]}
-        >
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {text.featured}
-          </h2>
-
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
 
     <!-- LATEST ARTICLES -->
 
@@ -213,31 +189,32 @@ const rssUrl =
           id="recent-posts"
           class="pt-10 pb-6"
         >
+
           <h2 class="text-2xl font-semibold tracking-wide">
             {text.recent}
           </h2>
 
           <ul>
-            {
-              recentPosts
-                .slice(0, postsConfig.perIndex)
-                .map(data => (
-                  <Card variant="h3" {...data} />
-                ))
-            }
+            {recentPosts.map(data => (
+              <Card variant="h3" {...data} />
+            ))}
           </ul>
+
+          <!-- ALL ARTICLES BUTTON -->
+
+          <div class="my-8 text-center">
+            <LinkButton href={postsPath}>
+              {text.allPosts}
+
+              <IconArrowRight
+                class="inline-block rtl:-rotate-180"
+              />
+            </LinkButton>
+          </div>
+
         </section>
       )
     }
-
-    <!-- ALL ARTICLES -->
-
-    <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl("en", "posts")}>
-        {text.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
 
   </main>
 
@@ -245,13 +222,9 @@ const rssUrl =
 </Layout>
 
 <style>
-  #hero {
-    --dk-green: #107c41;
-  }
-
-  :global([data-theme="dark"]) #hero {
-    --dk-green: #4ade80;
-  }
+  /* ==========================================
+     GREETING
+     ========================================== */
 
   .dk-greeting {
     display: flex;
@@ -266,15 +239,23 @@ const rssUrl =
     letter-spacing: -1.5px;
   }
 
+  /* ==========================================
+     RSS ICON
+     ========================================== */
+
   .dk-rss {
     display: inline-flex;
-    color: var(--dk-green);
+    color: var(--accent);
     transition: transform 0.2s ease;
   }
 
   .dk-rss:hover {
     transform: scale(1.15);
   }
+
+  /* ==========================================
+     INTRODUCTION
+     ========================================== */
 
   .dk-intro {
     font-size: 1.125rem;
@@ -289,22 +270,31 @@ const rssUrl =
   }
 
   .dk-description strong {
-    color: var(--dk-green);
+    color: var(--accent);
     font-weight: 700;
   }
 
+  /* ==========================================
+     PERSONAL MOTTO
+     ========================================== */
+
   .dk-motto {
-    color: var(--dk-green);
+    color: var(--accent);
     font-size: 1.25rem;
     font-weight: 700;
     font-style: italic;
     margin-top: 26px;
     padding-left: 16px;
-    border-left: 4px solid var(--dk-green);
+    border-left: 4px solid var(--accent);
     line-height: 1.6;
   }
 
+  /* ==========================================
+     MOBILE DEVICES
+     ========================================== */
+
   @media (max-width: 640px) {
+
     .dk-greeting {
       margin: 12px 0 22px;
       gap: 10px;
@@ -322,6 +312,7 @@ const rssUrl =
     .dk-motto {
       font-size: 1.1rem;
     }
+
   }
 </style>
 
