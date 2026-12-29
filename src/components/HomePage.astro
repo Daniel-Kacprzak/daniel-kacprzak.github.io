@@ -86,10 +86,14 @@ const motto = "Think outside the cell.";
 // BLOG POSTS
 // ==========================================
 
+// Show or hide latest articles on homepage
+const showLatestArticles = false;
+
 const posts = await getCollection("posts");
 
-const recentPosts = getSortedPosts(posts)
-  .slice(0, postsConfig.perIndex);
+const recentPosts = showLatestArticles
+  ? getSortedPosts(posts).slice(0, postsConfig.perIndex)
+  : [];
 
 // ==========================================
 // NAVIGATION
