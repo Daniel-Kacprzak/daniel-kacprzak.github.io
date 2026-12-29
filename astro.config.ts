@@ -20,10 +20,32 @@ import {
   inlineTocDeprecation,
   rehypeInlineToc,
 } from "./src/utils/rehypeInlineToc";
-import config from "./astro-paper.config";
+
+import config, {
+  languages,
+  defaultLanguage,
+} from "./astro-paper.config";
+
+// ==========================================
+// LANGUAGE SETTINGS
+// ==========================================
+
+// Automatically select enabled languages.
+// EN - English
+// PL - Polish
+// DE - German (future)
+
+const activeLanguages = Object.entries(languages)
+  .filter(([, language]) => language.enabled)
+  .map(([code]) => code);
+
+// ==========================================
+// ASTRO CONFIGURATION
+// ==========================================
 
 export default defineConfig({
   site: config.site.url,
+
   integrations: [
     mdx(),
     sitemap({
@@ -32,17 +54,24 @@ export default defineConfig({
     }),
     inlineTocDeprecation(),
   ],
+
+  // ==========================================
+  // INTERNATIONALIZATION
+  // ==========================================
+
   i18n: {
-    locales: ["en"],
-    defaultLocale: "en",
+    locales: activeLanguages,
+    defaultLocale: defaultLanguage,
     routing: {
       prefixDefaultLocale: false,
     },
   },
+
+  // ==========================================
+  // MARKDOWN
+  // ==========================================
+
   markdown: {
-    // Deprecated: the theme no longer uses remark-toc or remark-collapse. They
-    // stay in package.json so a customised config importing them still builds,
-    // and are removed in v8.
     processor: unified({
       rehypePlugins: [
         rehypeHeadingIds,
@@ -52,20 +81,38 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
-      themes: { light: "min-light", dark: "night-owl" },
+      themes: {
+        light: "min-light",
+        dark: "night-owl",
+      },
       defaultColor: false,
       wrap: false,
       transformers: [
-        transformerFileName({ style: "v2", hideDot: false }),
+        transformerFileName({
+          style: "v2",
+          hideDot: false,
+        }),
         transformerNotationHighlight(),
         transformerNotationWordHighlight(),
-        transformerNotationDiff({ matchAlgorithm: "v3" }),
+        transformerNotationDiff({
+          matchAlgorithm: "v3",
+        }),
       ],
     },
   },
+
+  // ==========================================
+  // TAILWIND CSS
+  // ==========================================
+
   vite: {
     plugins: [tailwindcss()],
   },
+
+  // ==========================================
+  // FONTS
+  // ==========================================
+
   fonts: [
     {
       name: "Google Sans Code",
@@ -77,6 +124,11 @@ export default defineConfig({
       formats: ["woff", "ttf"],
     },
   ],
+
+  // ==========================================
+  // ENVIRONMENT
+  // ==========================================
+
   env: {
     schema: {
       PUBLIC_GOOGLE_SITE_VERIFICATION: envField.string({
@@ -86,6 +138,7 @@ export default defineConfig({
       }),
     },
   },
+
   experimental: {
     svgOptimizer: svgoOptimizer(),
   },
