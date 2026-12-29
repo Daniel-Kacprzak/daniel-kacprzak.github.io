@@ -1,0 +1,345 @@
+---
+import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconRss from "@/assets/icons/IconRss.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Socials from "@/components/Socials.astro";
+import Card from "@/components/Card.astro";
+import LinkButton from "@/components/LinkButton.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import config from "@/config";
+
+const { socials, posts: postsConfig } = config;
+
+// ==========================================
+// LANGUAGE SETTINGS
+// ==========================================
+
+interface Props {
+  lang: "en" | "pl" | "de";
+}
+
+const { lang } = Astro.props;
+
+const translations = {
+  en: {
+    greeting: "Hi, I'm Daniel!",
+    intro:
+      "I turn repetitive Excel tasks into smart, automated solutions using the power of AI.",
+    before:
+      "Here, I share practical tips, real-world examples and creative ways to combine",
+    technologies:
+      "Excel, Power Query, VBA and Artificial Intelligence",
+    after:
+      "to simplify everyday work with data.",
+    motto: "Think outside the cell.",
+    social: "Find me on",
+    featured: "Featured Articles",
+    recent: "Latest Articles",
+    allPosts: "All Articles",
+    rss: "RSS Feed",
+  },
+
+  pl: {
+    greeting: "Cześć, jestem Daniel!",
+    intro:
+      "Zamieniam powtarzalne zadania w Excelu w inteligentne, zautomatyzowane rozwiązania z wykorzystaniem AI.",
+    before:
+      "Dzielę się praktycznymi wskazówkami, przykładami z życia zawodowego i pomysłami na łączenie",
+    technologies:
+      "Excela, Power Query, VBA i sztucznej inteligencji",
+    after:
+      "aby ułatwić codzienną pracę z danymi.",
+    motto: "Think outside the cell.",
+    social: "Znajdziesz mnie na",
+    featured: "Polecane artykuły",
+    recent: "Najnowsze artykuły",
+    allPosts: "Wszystkie artykuły",
+    rss: "Kanał RSS",
+  },
+
+  de: {
+    greeting: "Hallo, ich bin Daniel!",
+    intro:
+      "Ich automatisiere wiederkehrende Aufgaben in Excel mithilfe künstlicher Intelligenz.",
+    before:
+      "Hier teile ich praktische Tipps, Beispiele aus dem Berufsalltag und kreative Möglichkeiten,",
+    technologies:
+      "Excel, Power Query, VBA und künstliche Intelligenz",
+    after:
+      "zu kombinieren und die tägliche Arbeit mit Daten zu vereinfachen.",
+    motto: "Think outside the cell.",
+    social: "Du findest mich auf",
+    featured: "Empfohlene Artikel",
+    recent: "Neueste Artikel",
+    allPosts: "Alle Artikel",
+    rss: "RSS-Feed",
+  },
+};
+
+const text = translations[lang];
+
+// ==========================================
+// BLOG POSTS
+// ==========================================
+
+const posts = await getCollection("posts");
+const sortedPosts = getSortedPosts(posts);
+
+const featuredPosts = sortedPosts.filter(
+  ({ data }) => data.featured
+);
+
+const recentPosts = sortedPosts.filter(
+  ({ data }) => !data.featured
+);
+
+const homePath = getRelativeLocaleUrl(lang, "");
+
+const rssUrl =
+  `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`;
+---
+
+<Layout>
+  <Header />
+
+  <main
+    id="main-content"
+    data-layout="index"
+    data-home-path={homePath}
+    lang={lang}
+    class="app-layout my-1"
+  >
+
+    <!-- WELCOME SECTION -->
+
+    <section
+      id="hero"
+      class="border-border border-b pt-8 pb-8"
+    >
+
+      <div class="dk-greeting">
+
+        <h1 class="text-4xl font-bold sm:text-5xl">
+          {text.greeting}
+          <span aria-hidden="true">👋</span>
+        </h1>
+
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href={rssUrl}
+          class="dk-rss"
+          aria-label={text.rss}
+          title={text.rss}
+        >
+          <IconRss
+            width={20}
+            height={20}
+            class="scale-110 stroke-3"
+          />
+        </a>
+
+      </div>
+
+      <!-- INTRODUCTION -->
+
+      <p class="dk-intro">
+        {text.intro}
+      </p>
+
+      <p class="dk-description">
+        {text.before}{" "}
+        <strong>{text.technologies}</strong>{lang === "pl" ? ", " : " "}
+        {text.after}
+      </p>
+
+      <!-- PERSONAL MOTTO -->
+
+      <p class="dk-motto">
+        {text.motto}
+      </p>
+
+      <!-- SOCIAL MEDIA -->
+
+      {
+        socials.length > 0 && (
+          <div class="mt-6 flex flex-wrap items-center gap-2">
+            <span class="text-sm font-medium">
+              {text.social}
+            </span>
+            <Socials />
+          </div>
+        )
+      }
+
+    </section>
+
+    <!-- FEATURED ARTICLES -->
+
+    {
+      featuredPosts.length > 0 && (
+        <section
+          id="featured"
+          class:list={[
+            "pt-10 pb-6",
+            {
+              "border-border border-b":
+                recentPosts.length > 0,
+            },
+          ]}
+        >
+          <h2 class="text-2xl font-semibold tracking-wide">
+            {text.featured}
+          </h2>
+
+          <ul>
+            {featuredPosts.map(data => (
+              <Card variant="h3" {...data} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <!-- LATEST ARTICLES -->
+
+    {
+      recentPosts.length > 0 && (
+        <section
+          id="recent-posts"
+          class="pt-10 pb-6"
+        >
+          <h2 class="text-2xl font-semibold tracking-wide">
+            {text.recent}
+          </h2>
+
+          <ul>
+            {
+              recentPosts
+                .slice(0, postsConfig.perIndex)
+                .map(data => (
+                  <Card variant="h3" {...data} />
+                ))
+            }
+          </ul>
+        </section>
+      )
+    }
+
+    <!-- ALL ARTICLES -->
+
+    <div class="my-8 text-center">
+      <LinkButton href={getRelativeLocaleUrl("en", "posts")}>
+        {text.allPosts}
+        <IconArrowRight class="inline-block rtl:-rotate-180" />
+      </LinkButton>
+    </div>
+
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  #hero {
+    --dk-green: #107c41;
+  }
+
+  :global([data-theme="dark"]) #hero {
+    --dk-green: #4ade80;
+  }
+
+  .dk-greeting {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 20px 0 30px;
+  }
+
+  .dk-greeting h1 {
+    line-height: 1.25;
+    letter-spacing: -1.5px;
+  }
+
+  .dk-rss {
+    display: inline-flex;
+    color: var(--dk-green);
+    transition: transform 0.2s ease;
+  }
+
+  .dk-rss:hover {
+    transform: scale(1.15);
+  }
+
+  .dk-intro {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+
+  .dk-description {
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+
+  .dk-description strong {
+    color: var(--dk-green);
+    font-weight: 700;
+  }
+
+  .dk-motto {
+    color: var(--dk-green);
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-style: italic;
+    margin-top: 26px;
+    padding-left: 16px;
+    border-left: 4px solid var(--dk-green);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 640px) {
+    .dk-greeting {
+      margin: 12px 0 22px;
+      gap: 10px;
+    }
+
+    .dk-greeting h1 {
+      font-size: 1.9rem;
+      letter-spacing: -1px;
+    }
+
+    .dk-intro {
+      font-size: 1rem;
+    }
+
+    .dk-motto {
+      font-size: 1.1rem;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const indexLayout =
+      document.querySelector<HTMLElement>(
+        "#main-content"
+      )?.dataset;
+
+    const baseRoot =
+      import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+    if (indexLayout?.layout === "index") {
+      sessionStorage.setItem(
+        "backUrl",
+        indexLayout.homePath ?? baseRoot
+      );
+    }
+  });
+</script>
