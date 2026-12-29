@@ -64,7 +64,6 @@ export default defineAstroPaperConfig({
 
     editPost: {
       enabled: false,
-      url: "https://github.com/Daniel-Kacprzak/daniel-kacprzak.github.io/edit/main/",
     },
 
     search: "pagefind",
